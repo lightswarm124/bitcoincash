@@ -55,22 +55,6 @@ export function localizeHref(href: string | undefined, locale: LocaleConfig): st
     return getPagePath('graphics', locale);
   }
 
-  if (href === '/exchanges/' || href === 'exchanges/') {
-    return getPagePath('exchanges', locale);
-  }
-
-  if (href === '/wallet-providers/' || href === 'wallet-providers/') {
-    return getPagePath('wallet-providers', locale);
-  }
-
-  if (href === '/builders/' || href === 'builders/') {
-    return getPagePath('builders', locale);
-  }
-
-  if (href === '/investors/' || href === 'investors/') {
-    return getPagePath('investors', locale);
-  }
-
   return href;
 }
 
@@ -105,10 +89,6 @@ export function buildPageOutputs(pageKey: PageRouteKey, locale: LocaleConfig): s
 export const routeHrefToPageKey = {
   '/': 'home',
   '/graphics/': 'graphics',
-  '/exchanges/': 'exchanges',
-  '/wallet-providers/': 'wallet-providers',
-  '/builders/': 'builders',
-  '/investors/': 'investors',
 } as const satisfies Record<string, PageRouteKey>;
 
 export function buildCanonicalLocale(locale: LocaleConfig): LocaleConfig {

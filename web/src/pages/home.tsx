@@ -2,14 +2,17 @@ import { FeatureGrid } from '@/components/FeatureGrid';
 import { HomeHeader } from '@/components/HomeHeader';
 import { HomeHero } from '@/components/HomeHero';
 import { LogoGrid } from '@/components/LogoGrid';
-import { PortalCards } from '@/components/PortalCards';
 import { Section } from '@/components/Section';
 import { SiteFooter } from '@/components/SiteFooter';
-import { Timeline } from '@/components/Timeline';
-import { buildHomeData, homeFeatureIcons } from '@/site/content';
+import { buildHomeData } from '@/site/content';
 import { getArray, getMessage, getObjectArray } from '@/site/i18n';
 import { createManifest } from '@/site/manifest';
 import type { FeatureItem, HomePageData, PageProps, QuestionAnswer } from '@/site/types';
+
+interface RawFeatureItem {
+  title?: unknown;
+  description?: unknown;
+}
 
 interface RawQuestionAnswer {
   question?: unknown;
@@ -80,6 +83,20 @@ function asParagraphs(messages: Record<string, unknown>, path: string, fallback:
   return paragraphs.length > 0 ? paragraphs : fallback;
 }
 
+function asFeatureItems(messages: Record<string, unknown>, featureIcons: HomePageData['featureIcons']): FeatureItem[] {
+  const items = getObjectArray<RawFeatureItem>(messages, 'features');
+
+  if (!items.length) {
+    return defaultFeatures;
+  }
+
+  return items.map((item, index) => ({
+    icon: featureIcons[index] ?? defaultFeatures[index % defaultFeatures.length]!.icon,
+    title: asString(item.title, defaultFeatures[index % defaultFeatures.length]!.title),
+    description: asString(item.description, defaultFeatures[index % defaultFeatures.length]!.description),
+  }));
+}
+
 function asQuestionAnswers(messages: Record<string, unknown>, path: string, fallback: QuestionAnswer[]): QuestionAnswer[] {
   const items = getObjectArray<RawQuestionAnswer>(messages, path);
 
@@ -125,18 +142,15 @@ function renderQuestions(items: QuestionAnswer[]) {
 }
 
 function HomePageView({ locale, data, messages, languageLinks }: PageProps<HomePageData>) {
-  const lead = getMessage(messages, 'layout.lead', 'Peer-to-Peer Money for a Programmable Economy');
+  const lead = getMessage(messages, 'layout.lead', 'Peer-to-Peer Electronic Cash');
   const logoAlt = getMessage(messages, 'layout.bitcoin_cash', 'Bitcoin Cash');
   const loadingLabel = getMessage(messages, 'layout.loading', 'Loading...');
   const walletsLabel = getMessage(messages, 'sections.wallets', 'Wallets');
   const benefitsLabel = getMessage(messages, 'sections.benefits', 'Benefits');
   const faqLabel = getMessage(messages, 'sections.faq', 'FAQ');
   const nodesLabel = getMessage(messages, 'sections.nodes', 'Nodes');
-  const audienceCards = data.audienceCards;
-  const capabilities = data.capabilities;
-  const timeline = data.timeline;
-  const applicationGroups = data.applicationGroups;
 
+  const featureItems = asFeatureItems(messages, data.featureIcons);
   const aboutParagraphs = asParagraphs(messages, 'content.about', defaultAbout);
   const faqItems = asQuestionAnswers(messages, 'content.faq', defaultFaq);
   const whyItems = asQuestionAnswers(messages, 'content.why', defaultWhy);
@@ -154,75 +168,15 @@ function HomePageView({ locale, data, messages, languageLinks }: PageProps<HomeP
 
       <div className="main-container" id="home-section">
         <Section dataSection="about" id="about-section" className="site-section--tight">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'portal.hero.title', 'Bitcoin Cash is peer-to-peer money for a programmable economy')}</h2>
-            <div className="site-section__subhead">
-              <h3>{getMessage(messages, 'portal.hero.subcopy', 'Send value globally for less than a cent. Issue native tokens. Build smart contracts. Launch applications on a scalable UTXO network secured by proof of work.')}</h3>
-            </div>
+          <div className="feature-grid-wrap">
+            <FeatureGrid items={featureItems} />
           </div>
-          <div className="portal-cta-row">
-            <a className="button button--primary" href="#wallets">{getMessage(messages, 'portal.cta.wallet', 'Get a Wallet')}</a>
-            <a className="button button--secondary" href="/builders/">{getMessage(messages, 'portal.cta.builders', 'Build on BCH')}</a>
-            <a className="button button--secondary" href="/exchanges/">{getMessage(messages, 'portal.cta.integrate', 'Integrate BCH')}</a>
-            <a className="button button--secondary" href="#applications">{getMessage(messages, 'portal.cta.ecosystem', 'Explore the Ecosystem')}</a>
-          </div>
-        </Section>
-
-        <Section dataSection="audience" className="site-section--tight">
-          <PortalCards items={audienceCards} />
-        </Section>
-
-        <Section dataSection="features" className="site-section--text">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'portal.capabilities.title', 'What Bitcoin Cash supports today')}</h2>
-          </div>
-          <FeatureGrid
-            items={capabilities.map((item, index) => ({
-              icon: homeFeatureIcons[index % homeFeatureIcons.length] ?? 'bolt',
-              title: item.title,
-              description: item.description,
-            }))}
-          />
         </Section>
 
         <a href="#about" id="about" />
         <Section dataSection="about2" id="about2-section" className="site-section--text">
           <div className="text-blocks">
             {renderParagraphs(aboutParagraphs)}
-          </div>
-        </Section>
-
-        <Section dataSection="timeline" id="timeline-section" className="site-section--text">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'portal.timeline.title', 'Upgrade timeline')}</h2>
-          </div>
-          <Timeline items={timeline} />
-        </Section>
-
-        <Section dataSection="build" id="build-section" className="site-section--text">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'portal.build.title', 'Build on Bitcoin Cash')}</h2>
-          </div>
-          <div className="text-blocks">
-            <article className="text-block">
-              <p className="question">Tooling and resources</p>
-              <p>CashTokens, CashScript, Libauth, mainnet-js, Chaingraph, chipnet, BCMR, and Bitauth IDE are the practical starting points for BCH apps.</p>
-            </article>
-            <a className="button button--secondary" href="/builders/">{getMessage(messages, 'portal.build.link', 'View developer resources')}</a>
-          </div>
-        </Section>
-
-        <Section dataSection="applications" id="applications-section" className="site-section--logos site-section--alt">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'portal.applications.title', 'Applications on BCH')}</h2>
-          </div>
-          <div className="portal-category-stack">
-            {applicationGroups.map((group) => (
-              <div key={group.title} className="portal-category">
-                <h3>{group.title}</h3>
-                <LogoGrid items={group.items} columns={4} />
-              </div>
-            ))}
           </div>
         </Section>
 
@@ -325,12 +279,12 @@ export const homePage = createManifest<HomePageData>({
   key: 'home',
   slug: '',
   localized: true,
-  title: ({ messages }) => getMessage(messages, 'title.index', 'Bitcoin Cash - Peer-to-Peer Electronic Cash'),
+  title: ({ messages }) => getMessage(messages, 'title.index', 'Bitcoin Cash (BCH) - Peer-to-Peer Electronic Cash'),
   description: ({ messages }) =>
     getMessage(
       messages,
       'meta.index.description',
-      'Bitcoin Cash is fast, affordable, and borderless electronic cash.',
+      'Bitcoin Cash (BCH) is peer-to-peer electronic cash for fast, low-fee payments and global commerce.',
     ),
   getData: () => buildHomeData(),
   render: HomePageView,

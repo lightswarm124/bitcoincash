@@ -81,11 +81,33 @@ export function HomeHeader({ locale, messages, languageLinks }: HomeHeaderProps)
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setIsSticky(window.scrollY > 500);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const hero = document.querySelector<HTMLElement>('#fh5co-home');
 
-    return () => window.removeEventListener('scroll', onScroll);
+    if (!hero) {
+      return;
+    }
+
+    const updateStickyState = () => {
+      setIsSticky(window.scrollY >= hero.offsetHeight);
+    };
+
+    let animationFrame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = window.requestAnimationFrame(updateStickyState);
+    };
+
+    const onResize = () => updateStickyState();
+
+    updateStickyState();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(animationFrame);
+    };
   }, []);
 
   const showBenefitsLink = getObjectArray(messages, 'content.why').length > 0 || Object.keys(messages).length === 0;
@@ -97,15 +119,15 @@ export function HomeHeader({ locale, messages, languageLinks }: HomeHeaderProps)
         : getMessage(messages, item.messagePath, item.messagePath.split('.').at(-1)?.replace(/^\w/, (char) => char.toUpperCase()) ?? item.key),
   }));
   const communityNav = [
-    { key: 'exchanges', label: 'Exchanges', href: getPagePath('exchanges', locale) },
-    { key: 'wallet-providers', label: 'Wallet Providers', href: getPagePath('wallet-providers', locale) },
-    { key: 'builders', label: 'Builders', href: getPagePath('builders', locale) },
-    { key: 'investors', label: 'Investors', href: getPagePath('investors', locale) },
-    { key: 'services', label: getMessage(messages, 'sections.services', 'Services'), href: '#services' },
-    { key: 'explorers', label: getMessage(messages, 'sections.explorers', 'Explorers'), href: '#explorers' },
-    { key: 'projects', label: getMessage(messages, 'sections.projects', 'Projects'), href: '#projects' },
-    { key: 'graphics', label: getMessage(messages, 'sections.graphics', 'Graphics'), href: graphicsHref },
-  ];
+    { key: 'services', messagePath: 'sections.services', href: '#services' },
+    { key: 'explorers', messagePath: 'sections.explorers', href: '#explorers' },
+    { key: 'projects', messagePath: 'sections.projects', href: '#projects' },
+    { key: 'exchanges', messagePath: 'sections.exchanges', href: '#exchanges' },
+    { key: 'graphics', messagePath: 'sections.graphics', href: graphicsHref },
+  ].map((item) => ({
+    ...item,
+    label: getMessage(messages, item.messagePath, item.messagePath.split('.').at(-1)?.replace(/^\w/, (char) => char.toUpperCase()) ?? item.key),
+  }));
 
   return (
     <header id="fh5co-header" className={['site-header', 'site-header--home', isSticky ? 'navbar-fixed-top fh5co-animated slideInDown' : ''].filter(Boolean).join(' ')}>

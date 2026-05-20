@@ -2,34 +2,34 @@
 en:
   language: English
   title:
-    index: "Bitcoin Cash - Peer-to-Peer Electronic Cash"
-    graphics: "Bitcoin Cash - Logos / Graphics"
+    index: "Bitcoin Cash (BCH) - Peer-to-Peer Electronic Cash"
+    graphics: "Bitcoin Cash Logos, Brand Assets, and Graphics"
   meta:
     index:
       description: |
-        Bitcoin Cash is fast, affordable, and borderless electronic cash. With fees under a penny and confirmations in seconds, it brings sound money to the world through global adoption, permissionless innovation, and decentralized development.
+        Bitcoin Cash (BCH) is peer-to-peer electronic cash for fast, low-fee payments and global commerce.
       twitter:
-        title: "Bitcoin Cash - Peer-to-Peer Electronic Cash"
+        title: "Bitcoin Cash (BCH) - Peer-to-Peer Electronic Cash"
         description: |
-          Bitcoin Cash is fast, affordable, and borderless electronic cash. With fees under a penny and confirmations in seconds, it brings sound money to the world through global adoption, permissionless innovation, and decentralized development.
+          Bitcoin Cash (BCH) is peer-to-peer electronic cash for fast, low-fee payments and global commerce.
       og:
-        title: "Bitcoin Cash - Peer-to-Peer Electronic Cash"
+        title: "Bitcoin Cash (BCH) - Peer-to-Peer Electronic Cash"
         description: |
-          Bitcoin Cash is fast, affordable, and borderless electronic cash. With fees under a penny and confirmations in seconds, it brings sound money to the world through global adoption, permissionless innovation, and decentralized development.
+          Bitcoin Cash (BCH) is peer-to-peer electronic cash for fast, low-fee payments and global commerce.
     graphics:
       description: |
-        A collection of logos and graphics for Bitcoin Cash.
+        Download Bitcoin Cash logos, brand assets, merchant buttons, and promotional graphics.
       twitter:
-        title: "Bitcoin Cash - Logos / Graphics"
+        title: "Bitcoin Cash Logos, Brand Assets, and Graphics"
         description: |
-          A collection of logos and graphics for Bitcoin Cash.
+          Download Bitcoin Cash logos, brand assets, merchant buttons, and promotional graphics.
       og:
-        title: "Bitcoin Cash - Logos / Graphics"
+        title: "Bitcoin Cash Logos, Brand Assets, and Graphics"
         description: |
-          A collection of logos and graphics for Bitcoin Cash.
+          Download Bitcoin Cash logos, brand assets, merchant buttons, and promotional graphics.
   graphics:
-    title: "Promotional Graphics"
-    description: "These Bitcoin Cash logos and brand assets can be used for display in online services, retail establishments, press or other promotional purposes."
+    title: "Bitcoin Cash Logos, Brand Assets, and Graphics"
+    description: "Bitcoin Cash logos, brand assets, merchant buttons, and promotional graphics for online services, retail, press, and other promotional use."
     logos: "Logos"
     download_png_svg: "Download Bitcoin Cash logos in PNG and SVG"
     download_all: "Download All"

@@ -13,14 +13,9 @@ describe('routing helpers', () => {
     expect(getPagePath('graphics', en)).toBe('/graphics/');
     expect(getPagePath('graphics', en, true)).toBe('/en/graphics/');
     expect(getPagePath('graphics', fr!)).toBe('/fr/graphics/');
-    expect(getPagePath('exchanges', en)).toBe('/exchanges/');
-    expect(getPagePath('wallet-providers', en)).toBe('/wallet-providers/');
-    expect(getPagePath('builders', en)).toBe('/builders/');
-    expect(getPagePath('investors', en)).toBe('/investors/');
     expect(getPageFilePath('graphics', fr!)).toBe('fr/graphics/index.html');
     expect(buildPageOutputs('home', en)).toEqual(['index.html', 'en/index.html']);
     expect(buildPageOutputs('graphics', en)).toEqual(['graphics/index.html', 'en/graphics/index.html']);
-    expect(buildPageOutputs('builders', en)).toEqual(['builders/index.html', 'en/builders/index.html']);
   });
 
   it('localizes only in-app routes', () => {
@@ -28,8 +23,6 @@ describe('routing helpers', () => {
 
     expect(fr).toBeDefined();
     expect(localizeHref('/graphics/', fr!)).toBe('/fr/graphics/');
-    expect(localizeHref('/builders/', fr!)).toBe('/fr/builders/');
-    expect(localizeHref('/investors/', fr!)).toBe('/fr/investors/');
     expect(localizeHref('/img/green/bitcoin-cash-logo-horizontal.svg', fr!)).toBe('/img/green/bitcoin-cash-logo-horizontal.svg');
   });
 
@@ -45,6 +38,6 @@ describe('routing helpers', () => {
 
 describe('site registry', () => {
   it('includes the expected rewritten pages', () => {
-    expect(Object.keys(sitePages)).toEqual(['home', 'graphics', 'exchanges', 'wallet-providers', 'builders', 'investors']);
+    expect(Object.keys(sitePages)).toEqual(['home', 'graphics']);
   });
 });

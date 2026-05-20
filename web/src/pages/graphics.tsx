@@ -13,7 +13,7 @@ function GraphicsPageView({ locale, data, messages, languageLinks }: PageProps<G
   const description = getMessage(
     messages,
     'graphics.description',
-    'These Bitcoin Cash logos and brand assets can be used for display in online services, retail establishments, press, or other promotional purposes.',
+    'Bitcoin Cash logos, brand assets, merchant buttons, and promotional graphics for online services, retail, press, and other promotional use.',
   );
 
   return (
@@ -105,8 +105,13 @@ export const graphicsPage = createManifest<GraphicsPageData>({
   key: 'graphics',
   slug: 'graphics',
   localized: true,
-  title: ({ messages }) => getMessage(messages, 'title.graphics', 'Bitcoin Cash - Logos / Graphics'),
-  description: ({ messages }) => getMessage(messages, 'meta.graphics.description', 'A collection of logos and graphics for Bitcoin Cash.'),
+  title: ({ messages }) => getMessage(messages, 'title.graphics', 'Bitcoin Cash Logos, Brand Assets, and Graphics'),
+  description: ({ messages }) =>
+    getMessage(
+      messages,
+      'meta.graphics.description',
+      'Download Bitcoin Cash logos, brand assets, merchant buttons, and promotional graphics.',
+    ),
   getData: () => buildGraphicsData(),
   render: GraphicsPageView,
 });

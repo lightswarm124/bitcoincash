@@ -9,6 +9,7 @@ import { siteLocales, getDefaultLocale } from '@/site/locales';
 import { loadTranslationMessages } from '@/site/i18n.server';
 import { buildCanonicalHref, buildLanguageLinksWithLabels, buildPageOutputs, getPagePath } from '@/site/routing';
 import { buildRuntimeState } from '@/site/runtime';
+import { buildStructuredData } from '@/site/seo';
 import { getLocaleLabel, getPageDescription, getPageTitle } from '@/site/seo';
 import { ErrorPage } from '@/pages/error';
 import type { LocaleConfig, PageKey } from '@/site/types';
@@ -126,14 +127,26 @@ async function renderPage(params: {
     messages: params.messages,
     languageLinks,
   });
+  const structuredData = buildStructuredData({
+    locale: params.locale,
+    pageKey: params.pageKey,
+    title,
+    description,
+    canonical,
+    siteOrigin,
+  });
 
   return renderToStaticMarkup(
     <HtmlDocument
       locale={params.locale}
+      pageKey={params.pageKey}
       title={title}
       description={description}
       canonical={canonical}
       alternateLinks={languageLinks}
+      xDefaultHref={buildCanonicalHref(siteOrigin, params.pageKey, getDefaultLocale())}
+      siteOrigin={siteOrigin}
+      structuredData={structuredData}
       styles={params.assetBundle.styles}
       scripts={params.assetBundle.scripts}
       bootstrapJson={serializeState(runtimeState)}
@@ -143,23 +156,31 @@ async function renderPage(params: {
   );
 }
 
-function buildSitemapEntries(): { url: string; priority: string }[] {
-  const entries: { url: string; priority: string }[] = [];
+function buildSitemapEntries(): { url: string; priority: string; changefreq: 'weekly' | 'monthly' }[] {
+  const entries: { url: string; priority: string; changefreq: 'weekly' | 'monthly' }[] = [];
 
   for (const pageKey of sitePageOrder) {
     const canonicalPriority = pageKey === 'home' ? '1.00' : '0.80';
     const localizedPriority = pageKey === 'home' ? '0.80' : '0.64';
 
     for (const locale of siteLocales) {
-      entries.push({ url: buildCanonicalHref(siteOrigin, pageKey, locale), priority: locale.path === 'en' ? canonicalPriority : localizedPriority });
+      entries.push({
+        url: buildCanonicalHref(siteOrigin, pageKey, locale),
+        priority: locale.path === 'en' ? canonicalPriority : localizedPriority,
+        changefreq: pageKey === 'home' ? 'weekly' : 'monthly',
+      });
 
       if (locale.path === 'en') {
-        entries.push({ url: buildCanonicalHref(siteOrigin, pageKey, locale, true), priority: localizedPriority });
+        entries.push({
+          url: buildCanonicalHref(siteOrigin, pageKey, locale, true),
+          priority: localizedPriority,
+          changefreq: pageKey === 'home' ? 'weekly' : 'monthly',
+        });
       }
     }
   }
 
-  entries.push({ url: new URL('/bitcoin.pdf', siteOrigin).toString(), priority: '0.64' });
+  entries.push({ url: new URL('/bitcoin.pdf', siteOrigin).toString(), priority: '0.64', changefreq: 'monthly' });
 
   return [...new Map(entries.map((entry) => [entry.url, entry])).values()];
 }
@@ -169,7 +190,8 @@ async function writeSitemap() {
   const now = new Date().toISOString();
   const urls = entries
     .map(
-      (entry) => `  <url>\n    <loc>${entry.url}</loc>\n    <lastmod>${now}</lastmod>\n    <priority>${entry.priority}</priority>\n  </url>`,
+      (entry) =>
+        `  <url>\n    <loc>${entry.url}</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`,
     )
     .join('\n');
 
@@ -184,10 +206,14 @@ async function writeErrorPages(assetBundle: { styles: string[]; scripts: string[
   const notFoundHtml = renderToStaticMarkup(
     <HtmlDocument
       locale={locale}
+      pageKey="home"
       title="Page not found"
       description="The page you requested does not exist."
       canonical={new URL('/404.html', siteOrigin).toString()}
       alternateLinks={languageLinks}
+      xDefaultHref={buildCanonicalHref(siteOrigin, 'home', getDefaultLocale())}
+      siteOrigin={siteOrigin}
+      robots="noindex,follow"
       styles={assetBundle.styles}
       scripts={[]}
     >
@@ -198,10 +224,14 @@ async function writeErrorPages(assetBundle: { styles: string[]; scripts: string[
   const serverErrorHtml = renderToStaticMarkup(
     <HtmlDocument
       locale={locale}
+      pageKey="home"
       title="Temporary server problem"
       description="BitcoinCash.org is temporarily unavailable."
       canonical={new URL('/50x.html', siteOrigin).toString()}
       alternateLinks={languageLinks}
+      xDefaultHref={buildCanonicalHref(siteOrigin, 'home', getDefaultLocale())}
+      siteOrigin={siteOrigin}
+      robots="noindex,follow"
       styles={assetBundle.styles}
       scripts={[]}
     >
