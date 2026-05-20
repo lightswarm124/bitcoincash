@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type PageKey = 'home' | 'graphics' | 'not-found';
+export type PageKey = 'home' | 'graphics' | 'exchanges' | 'wallet-providers' | 'builders' | 'investors' | 'not-found';
 
 export interface LocaleConfig {
   path: string;
@@ -33,6 +33,16 @@ export interface LogoLink {
   href: string;
   image: string;
   alt?: string;
+  category?: string;
+  status?: 'active' | 'legacy' | 'experimental';
+  supportsBch?: boolean;
+  supportsCashTokens?: boolean;
+  supportsBcmr?: boolean;
+  supportsNfts?: boolean;
+  supportsDappConnect?: boolean;
+  openSource?: boolean;
+  lastVerified?: string;
+  notes?: string;
 }
 
 export interface AssetDownload {
@@ -53,6 +63,46 @@ export interface FeatureItem {
   description: string;
 }
 
+export interface AudienceCard {
+  title: string;
+  description: string;
+  href: string;
+  eyebrow: string;
+}
+
+export interface CapabilityItem {
+  title: string;
+  description: string;
+  status?: 'supported' | 'partial' | 'emerging' | 'legacy';
+}
+
+export interface TimelineItem {
+  year: string;
+  title: string;
+  description: string;
+}
+
+export interface BuilderResource {
+  title: string;
+  description: string;
+  href: string;
+  category: string;
+  status?: 'active' | 'legacy' | 'experimental';
+  supportsBch?: boolean;
+  supportsCashtokens?: boolean;
+  supportsBcmr?: boolean;
+  supportsNfts?: boolean;
+  supportsDappConnect?: boolean;
+  openSource?: boolean;
+  lastVerified?: string;
+  notes?: string;
+}
+
+export interface PortalComparisonRow {
+  label: string;
+  values: string[];
+}
+
 export interface QuestionAnswer {
   question: string;
   answers: string[];
@@ -66,6 +116,11 @@ export interface HomePageData {
   explorers: LogoLink[];
   projects: LogoLink[];
   exchanges: LogoLink[];
+  audienceCards: AudienceCard[];
+  capabilities: CapabilityItem[];
+  timeline: TimelineItem[];
+  builderResources: BuilderResource[];
+  applicationGroups: { title: string; items: LogoLink[] }[];
 }
 
 export interface GraphicsColor {
@@ -80,6 +135,11 @@ export interface GraphicsPageData {
   logos: GraphicsAssetTile[];
   merchantBadges: GraphicsAssetTile[];
   colors: GraphicsColor[];
+}
+
+export interface PortalPageData {
+  resources: BuilderResource[];
+  matrix: PortalComparisonRow[];
 }
 
 export interface PageProps<TData = unknown> {

@@ -157,6 +157,11 @@
     background: rgba(255, 255, 255, 0.96);
   }
 
+  .site-header--portal {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(18px);
+  }
+
   .container {
     width: var(--content-width);
     margin-inline: auto;
@@ -459,7 +464,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem 0 2.6rem;
+    padding: calc(2rem + var(--header-height)) 0 2.6rem;
+    margin-top: calc(-1 * var(--header-height));
     color: #fff;
   }
 
@@ -468,7 +474,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2.5rem 0 2.75rem;
+    padding: calc(2.5rem + var(--header-height)) 0 2.75rem;
+    margin-top: calc(-1 * var(--header-height));
     color: #fff;
   }
 
@@ -477,6 +484,17 @@
       linear-gradient(180deg, rgba(8, 16, 26, 0.18), rgba(8, 16, 26, 0.42)),
       url('/img/header-background.webp') center center/cover no-repeat;
     background-color: #25303b;
+  }
+
+  .hero--portal {
+    min-height: 18rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(4rem + var(--header-height)) 0 2rem;
+    margin-top: calc(-1 * var(--header-height));
+    color: var(--text);
+    background: linear-gradient(180deg, rgba(16, 34, 53, 0.04), rgba(16, 34, 53, 0));
   }
 
   .hero--error {
@@ -563,6 +581,11 @@
     font-weight: 400;
     line-height: 1.6;
     color: rgba(255, 255, 255, 0.84);
+  }
+
+  .hero--portal .hero__inner .text-inner h1,
+  .hero--portal .hero__inner .text-inner h2 {
+    color: var(--text);
   }
 
   .button {
@@ -747,6 +770,183 @@
     color: var(--text) !important;
     font-weight: 700;
     font-size: 1.05rem;
+  }
+
+  .portal-card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .portal-card {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.1rem 1.15rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: 0 6px 16px rgba(16, 34, 53, 0.06);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 160ms ease, box-shadow 160ms ease;
+  }
+
+  .portal-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(16, 34, 53, 0.1);
+  }
+
+  .portal-card__eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+  }
+
+  .portal-card p {
+    color: var(--muted);
+  }
+
+  .portal-cta-row {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 0.3rem;
+  }
+
+  .portal-category-stack {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .portal-category {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .portal-category h3 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .matrix-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .matrix {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 48rem;
+  }
+
+  .matrix th,
+  .matrix td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid rgba(16, 34, 53, 0.08);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .matrix thead th {
+    font-size: 0.92rem;
+    color: var(--muted);
+    background: rgba(16, 34, 53, 0.02);
+  }
+
+  .matrix__pill {
+    display: inline-flex;
+    align-items: center;
+    min-width: 4.5rem;
+    justify-content: center;
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+
+  .matrix__pill--yes,
+  .matrix__pill--supported {
+    background: rgba(16, 193, 142, 0.14);
+    color: #0f8c69;
+  }
+
+  .matrix__pill--partial,
+  .matrix__pill--emerging {
+    background: rgba(247, 147, 26, 0.16);
+    color: #ae6a00;
+  }
+
+  .matrix__pill--no,
+  .matrix__pill--legacy {
+    background: rgba(77, 77, 77, 0.12);
+    color: #4d4d4d;
+  }
+
+  .timeline {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .timeline__item {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid rgba(16, 34, 53, 0.08);
+  }
+
+  .timeline__item:last-child {
+    border-bottom: 1px solid rgba(16, 34, 53, 0.08);
+  }
+
+  .timeline__year {
+    font-weight: 700;
+    color: var(--accent-dark);
+  }
+
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .resource-card {
+    display: grid;
+    gap: 0.45rem;
+    padding: 1rem 1.05rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: 0 6px 16px rgba(16, 34, 53, 0.06);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .resource-card__category {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+  }
+
+  .resource-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .resource-card__notes {
+    font-size: 0.92rem;
+    color: var(--muted);
   }
 
   .logo-grid {
@@ -996,6 +1196,11 @@
     .identity-grid {
       grid-template-columns: 1fr;
     }
+
+    .portal-card-grid,
+    .resource-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   @media (max-width: 840px) {
@@ -1060,6 +1265,10 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       min-width: auto;
     }
+
+    .timeline__item {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 560px) {
@@ -1082,9 +1291,9 @@
       margin-bottom: 1.4rem;
     }
 
-  .site-section__heading h2 {
+    .site-section__heading h2 {
       font-size: 1.95rem;
-  }
+    }
 
     .color-card {
       grid-template-columns: 1fr;
@@ -1096,6 +1305,11 @@
     }
 
     .dropdown__content.lang-menu {
+      grid-template-columns: 1fr;
+    }
+
+    .portal-card-grid,
+    .resource-grid {
       grid-template-columns: 1fr;
     }
   }
