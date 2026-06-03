@@ -61,7 +61,7 @@ export function localizeHref(href: string | undefined, locale: LocaleConfig): st
 export function buildLanguageLinksWithLabels(
   pageKey: PageRouteKey,
   activeLocale: LocaleConfig,
-  labelForLocale: (locale: LocaleConfig) => string = (locale) => locale.path.toUpperCase(),
+  labelForLocale: (locale: LocaleConfig) => string = (locale) => (locale.path === 'en' ? 'English' : locale.path.toUpperCase()),
 ): LanguageLink[] {
   return siteLocales.map((locale) => ({
     label: labelForLocale(locale),

@@ -1,5 +1,6 @@
 import type { LanguageLink, LocaleConfig, PageKey, RuntimeState } from './types';
 import { buildLanguageLinksWithLabels } from './routing';
+import { getLocaleLabel } from './seo';
 
 type PageRouteKey = Exclude<PageKey, 'not-found'>;
 
@@ -20,7 +21,9 @@ export function buildRuntimeState<TData>(params: {
     description: params.description,
     canonical: params.canonical,
     messages: params.messages,
-    languageLinks: params.languageLinks ?? buildLanguageLinksWithLabels(params.pageKey, params.locale),
+    languageLinks:
+      params.languageLinks ??
+      buildLanguageLinksWithLabels(params.pageKey, params.locale, (candidate) => getLocaleLabel(candidate, params.messages)),
     data: params.data,
   };
 }
@@ -37,5 +40,8 @@ export function buildDefaultRuntimeState<TData>(params: {
   return buildRuntimeState({
     ...params,
     messages: params.messages ?? {},
+    languageLinks: buildLanguageLinksWithLabels(params.pageKey, params.locale, (candidate) =>
+      candidate.path === 'en' ? 'English' : candidate.path.toUpperCase(),
+    ),
   });
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getMessage, getObjectArray } from '@/site/i18n';
 import { getPagePath } from '@/site/routing';
 import type { LanguageLink, LocaleConfig } from '@/site/types';
@@ -33,15 +33,13 @@ export function HomeHeader({ locale, messages, languageLinks }: HomeHeaderProps)
   const [isSticky, setIsSticky] = useState(false);
   const [activeSection, setActiveSection] = useState('about');
 
-  const localeLabel = getMessage(messages, 'language', 'Language');
+  const orderedLanguageLinks = [...languageLinks]
+    .filter((link) => link.hreflang.toLowerCase() !== 'tl')
+    .sort((left, right) => left.label.localeCompare(right.label, undefined, { sensitivity: 'base' }));
+  const localeLabel = orderedLanguageLinks.find((link) => link.active)?.label ?? getMessage(messages, 'language', 'Language');
   const communityLabel = getMessage(messages, 'sections.community', 'Community');
   const faqLabel = getMessage(messages, 'sections.faq', 'FAQ');
   const graphicsHref = getPagePath('graphics', locale);
-
-  const sortedLanguageLinks = useMemo(
-    () => [...languageLinks].sort((left, right) => left.label.localeCompare(right.label)),
-    [languageLinks],
-  );
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') {
@@ -198,7 +196,7 @@ export function HomeHeader({ locale, messages, languageLinks }: HomeHeaderProps)
                   <div className="container">
                     <div className="row">
                       <div className="dropdown__content lang-menu">
-                        {chunk(sortedLanguageLinks, 8).map((group, groupIndex) => (
+                        {chunk(orderedLanguageLinks, 8).map((group, groupIndex) => (
                           <ul key={groupIndex} className="menu-vertical">
                             {group.map((link) => (
                               <li key={link.hreflang}>

@@ -31,46 +31,89 @@ const defaultFeatures: FeatureItem[] = [
 ];
 
 const defaultAbout = [
-  'Bitcoin Cash is fast, affordable, and borderless electronic cash.',
-  'With transaction fees under a penny and confirmations in seconds, it works the way money should.',
+  'Bitcoin Cash is fast, affordable, and borderless electronic cash. With transaction fees under a penny and confirmations in seconds, it works the way money should, for everyone, everywhere.',
+  "Whether you're sending money across the world, paying at a local shop, or building the next great app, Bitcoin Cash delivers the speed and reliability that digital commerce demands. Download a wallet and experience sound money firsthand.",
 ];
 
 const defaultWhy: QuestionAnswer[] = [
   {
-    question: 'Send money anywhere in the world, almost for free',
-    answers: ['Bitcoin Cash is always on, so value can move 24/7 without asking permission.'],
+    question: 'Send Money Anywhere In the World, Almost for Free',
+    answers: [
+      'With Bitcoin Cash, you can send money to anyone, anywhere in the world, 24 hours a day, 365 days a year. Like the Internet itself, the network is always on. No transaction is too big or too small. And you never need anyone\'s permission or approval.',
+    ],
   },
   {
-    question: 'Be your own bank',
-    answers: ['You keep control of your funds instead of depending on an account manager or gatekeeper.'],
+    question: 'Be Your Own Bank and Have Full Control Over Your Money',
+    answers: [
+      'When you hold Bitcoin Cash, you hold your own money, not a promise from a bank. No institution can freeze your account, block your transactions, or seize your funds. History has shown that bank deposits are only as safe as the policies of the day. Bitcoin Cash gives you full, sovereign control over your funds, accessible from anywhere in the world.',
+    ],
   },
   {
-    question: 'A scarce digital currency',
-    answers: ['Bitcoin Cash has a fixed supply, making it a form of sound money.'],
+    question: 'A Scarce Digital Currency with a Known, Fixed Supply',
+    answers: [
+      'The Bitcoin Cash protocol ensures there will never be more than 21 million coins in existence. Unlike government-issued currencies, which can be printed without limit, Bitcoin Cash has a fixed supply, making it a form of sound money designed to hold its value over time.',
+    ],
+  },
+  {
+    question: 'Protect Your Financial Privacy',
+    answers: [
+      "Bitcoin Cash provides greater financial privacy than traditional payment systems like bank transfers and credit card payments. With no central authority monitoring your transactions, you have more control over your personal financial information. As with any tool, the level of privacy depends on how it's used. Learn more about best practices to make the most of it.",
+    ],
+  },
+  {
+    question: 'Built-In Token Support',
+    answers: [
+      'With CashTokens, Bitcoin Cash natively supports both fungible and non-fungible tokens directly on the blockchain. Build decentralized applications, issue digital assets, or create new token-powered projects, all secured by the same proof-of-work that protects Bitcoin Cash itself.',
+    ],
+  },
+  {
+    question: 'Support Freedom Worldwide',
+    answers: [
+      "Bitcoin Cash is a permissionless, open network. Anyone can participate without needing approval from a gatekeeper. It's decentralized, voluntary, and accessible to all. As adoption grows, Bitcoin Cash continues to expand economic opportunity for people around the world.",
+    ],
   },
 ];
 
 const defaultBenefits: QuestionAnswer[] = [
   {
-    question: 'Ultra low fees',
-    answers: ['Typical Bitcoin Cash transactions cost less than a penny.'],
+    question: 'Ultra Low Fees',
+    answers: [
+      'The network fee for a typical Bitcoin Cash transaction is less than one penny. Merchant processors can convert BCH to local currency at rates far lower than credit card processing fees.',
+    ],
   },
   {
-    question: 'No chargebacks',
-    answers: ['Transactions are final once confirmed, which simplifies merchant operations.'],
+    question: 'No Chargebacks',
+    answers: [
+      "Bitcoin Cash transactions are final once confirmed. Merchants don't face unexpected voids, refunds, or chargeback fraud, a significant cost savings compared to credit card processing.",
+    ],
+  },
+  {
+    question: 'Global Reach',
+    answers: [
+      'Bitcoin Cash works the same everywhere. No currency conversion, no international wire fees, no banking hours. Accept payments from customers in any country, 24/7, with the same low fees.',
+    ],
+  },
+  {
+    question: 'Easy Integration',
+    answers: [
+      'Accept Bitcoin Cash through a growing ecosystem of payment processors, point-of-sale solutions, and open-source tools. Integration is straightforward whether you run an online store, a brick-and-mortar shop, or a freelance business.',
+    ],
   },
 ];
 
 const defaultFaq: QuestionAnswer[] = [];
 
 const defaultHistory = [
-  'Bitcoin Cash carries forward the original peer-to-peer electronic cash vision.',
-  'The network split from Bitcoin on August 1, 2017 and has evolved since then.',
+  'In October 2008, Satoshi Nakamoto published the whitepaper <a target="_blank" rel="noopener" href="https://bitcoincash.org/bitcoin.pdf"><strong><q>Bitcoin: A Peer to Peer Electronic Cash System</q></strong></a>. The following year, the Bitcoin network launched and operated smoothly with low fees and fast, reliable transactions.',
+  'As Bitcoin grew in popularity, a debate emerged within the community over how to scale the network. One side favored keeping blocks small and positioning Bitcoin as a settlement layer. The other believed in scaling on-chain to preserve its utility as everyday electronic cash.',
+  'On August 1st, 2017, the chain split at block 478558 and Bitcoin Cash was born, carrying forward the vision of affordable, peer-to-peer electronic cash for the world.',
+  'Since then, Bitcoin Cash has continued to evolve. CashTokens brought fungible and non-fungible tokens natively to the protocol in 2023, and the Adaptive Block Limit Algorithm (ABLA) activated in 2024, allowing the network to scale dynamically with demand.',
 ];
 
 const defaultDevelopment = [
-  'Multiple independent implementations keep the network resilient.',
-  'Contributors coordinate through research, review, and translation projects.',
+  'With multiple independent teams of developers providing software implementations, the future is secure. Bitcoin Cash is resistant to political and social attacks on protocol development. No single group or project can control it. Multiple implementations also provide redundancy to ensure that the network retains 100% uptime.',
+  'The <a href="https://bitcoincashresearch.org" target="_blank" rel="noopener">bitcoincashresearch.org</a> website is a good venue for making proposals for changes that require coordination across development teams. For those wishing to implement changes to the Bitcoin Cash protocol, it is recommended to seek early peer-review and engage collaboratively with other developers.',
+  'If you are interested in helping with translations, then please check out our <a href="https://crowdin.com/project/bitcoin-cash" target="_blank" rel="noopener">CrowdIn project</a>. Remember, we only accept human translations, any automated translations will be rejected.',
 ];
 
 function asString(value: unknown, fallback: string): string {
@@ -145,8 +188,11 @@ function HomePageView({ locale, data, messages, languageLinks }: PageProps<HomeP
   const lead = getMessage(messages, 'layout.lead', 'Peer-to-Peer Electronic Cash');
   const logoAlt = getMessage(messages, 'layout.bitcoin_cash', 'Bitcoin Cash');
   const loadingLabel = getMessage(messages, 'layout.loading', 'Loading...');
+  const joinChatLabel = getMessage(messages, 'layout.join_chat', 'Join the chat');
+  const joinChatHref = 'https://t.me/bitcoincash';
+  const bestMoneyLabel = getMessage(messages, 'headings.best_money', 'The Best Money in the World');
+  const whyUseLabel = getMessage(messages, 'headings.why_use', 'Why Use Bitcoin Cash?');
   const walletsLabel = getMessage(messages, 'sections.wallets', 'Wallets');
-  const benefitsLabel = getMessage(messages, 'sections.benefits', 'Benefits');
   const faqLabel = getMessage(messages, 'sections.faq', 'FAQ');
   const nodesLabel = getMessage(messages, 'sections.nodes', 'Nodes');
 
@@ -159,12 +205,18 @@ function HomePageView({ locale, data, messages, languageLinks }: PageProps<HomeP
   const developmentParagraphs = asParagraphs(messages, 'content.development', defaultDevelopment);
   const showBenefitsLink = whyItems.length > 0;
   const showFaqSection = faqItems.length > 0;
-  const sectionNavLabel = showBenefitsLink ? benefitsLabel : faqLabel;
+  const sectionNavLabel = showBenefitsLink ? whyUseLabel : faqLabel;
 
   return (
     <>
       <HomeHeader locale={locale} messages={messages} languageLinks={languageLinks ?? []} />
-      <HomeHero lead={lead} logoAlt={logoAlt} loadingLabel={loadingLabel} />
+      <HomeHero
+        lead={lead}
+        logoAlt={logoAlt}
+        loadingLabel={loadingLabel}
+        joinChatHref={joinChatHref}
+        joinChatLabel={joinChatLabel}
+      />
 
       <div className="main-container" id="home-section">
         <Section dataSection="about" id="about-section" className="site-section--tight">
@@ -174,7 +226,7 @@ function HomePageView({ locale, data, messages, languageLinks }: PageProps<HomeP
         </Section>
 
         <a href="#about" id="about" />
-        <Section dataSection="about2" id="about2-section" className="site-section--text">
+        <Section dataSection="about2" id="about2-section" className="site-section--text" title={bestMoneyLabel}>
           <div className="text-blocks">
             {renderParagraphs(aboutParagraphs)}
           </div>
