@@ -1,10 +1,15 @@
-import type { ReactNode } from 'react';
-import type { LanguageLink, LocaleConfig } from '@/site/types';
-import { getOpenGraphImage, getOpenGraphImageAlt, getOpenGraphLocale, siteName } from '@/site/seo';
+import type { ReactNode } from "react";
+import type { LanguageLink, LocaleConfig } from "@/site/types";
+import {
+  getOpenGraphImage,
+  getOpenGraphImageAlt,
+  getOpenGraphLocale,
+  siteName,
+} from "@/site/seo";
 
 interface HtmlDocumentProps {
   locale: LocaleConfig;
-  pageKey: 'home' | 'graphics';
+  pageKey: "home" | "learn" | "ecosystem" | "graphics";
   title: string;
   description: string;
   canonical: string;
@@ -29,7 +34,7 @@ export function HtmlDocument({
   xDefaultHref,
   siteOrigin,
   structuredData = [],
-  robots = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
+  robots = "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
   styles,
   scripts,
   bootstrapJson,
@@ -38,7 +43,10 @@ export function HtmlDocument({
   const openGraphImage = getOpenGraphImage(siteOrigin);
 
   return (
-    <html lang={(locale.hreflang.split('-')[0] ?? locale.hreflang).toLowerCase()} dir={locale.dir}>
+    <html
+      lang={(locale.hreflang.split("-")[0] ?? locale.hreflang).toLowerCase()}
+      dir={locale.dir}
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -51,11 +59,22 @@ export function HtmlDocument({
         <meta name="thumbnail" content={openGraphImage} />
         <link rel="canonical" href={canonical} />
         {alternateLinks.map((link) => (
-          <link key={link.hreflang} rel="alternate" hrefLang={link.hreflang} href={link.href} />
+          <link
+            key={link.hreflang}
+            rel="alternate"
+            hrefLang={link.hreflang}
+            href={link.href}
+          />
         ))}
-        {xDefaultHref ? <link rel="alternate" hrefLang="x-default" href={xDefaultHref} /> : null}
+        {xDefaultHref ? (
+          <link rel="alternate" hrefLang="x-default" href={xDefaultHref} />
+        ) : null}
         <link rel="icon" href="/favicon.ico" />
-        <link rel="preload" href="/img/bitcoin-cash-logo-horizontal.svg" as="image" />
+        <link
+          rel="preload"
+          href="/img/bitcoin-cash-logo-horizontal.svg"
+          as="image"
+        />
         {styles.map((href) => (
           <link key={href} rel="stylesheet" href={href} />
         ))}
@@ -77,9 +96,21 @@ export function HtmlDocument({
         <meta name="twitter:image" content={openGraphImage} />
         <meta name="twitter:image:alt" content={getOpenGraphImageAlt()} />
         {structuredData.map((value, index) => (
-          <script key={`${pageKey}:${index}`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(value).replace(/</g, '\\u003c') }} />
+          <script
+            key={`${pageKey}:${index}`}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(value).replace(/</g, "\\u003c"),
+            }}
+          />
         ))}
-        {bootstrapJson ? <script dangerouslySetInnerHTML={{ __html: `window.__BCH_SITE_STATE__ = ${bootstrapJson};` }} /> : null}
+        {bootstrapJson ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `window.__BCH_SITE_STATE__ = ${bootstrapJson};`,
+            }}
+          />
+        ) : null}
       </head>
       <body>
         <div id="root">{children}</div>

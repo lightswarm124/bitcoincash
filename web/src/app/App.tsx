@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
-import { SiteShell } from '@/components/SiteShell';
-import { sitePages } from '@/site/pages';
-import type { PageProps, RuntimeState } from '@/site/types';
+import type { ReactNode } from "react";
+import { SiteShell } from "@/components/SiteShell";
+import { sitePages } from "@/site/pages";
+import type { PageProps, RuntimeState } from "@/site/types";
 
 interface AppProps {
   state: RuntimeState<unknown>;
@@ -9,7 +9,9 @@ interface AppProps {
 
 export function App({ state }: AppProps) {
   const page = sitePages[state.pageKey];
-  const Page = page.render as unknown as (props: PageProps<unknown>) => ReactNode;
+  const Page = page.render as unknown as (
+    props: PageProps<unknown>,
+  ) => ReactNode;
   const pageProps = {
     locale: state.locale,
     pageKey: state.pageKey,

@@ -1,18 +1,20 @@
-import { FeatureGrid } from '@/components/FeatureGrid';
-import { HomeHeader } from '@/components/HomeHeader';
-import { HomeHero } from '@/components/HomeHero';
-import { LogoGrid } from '@/components/LogoGrid';
-import { Section } from '@/components/Section';
-import { SiteFooter } from '@/components/SiteFooter';
-import { buildHomeData } from '@/site/content';
-import { getArray, getMessage, getObjectArray } from '@/site/i18n';
-import { createManifest } from '@/site/manifest';
-import type { FeatureItem, HomePageData, PageProps, QuestionAnswer } from '@/site/types';
-
-interface RawFeatureItem {
-  title?: unknown;
-  description?: unknown;
-}
+import { EcosystemDirectory } from "@/components/EcosystemDirectory";
+import { FeatureGrid } from "@/components/FeatureGrid";
+import { HomeHeader } from "@/components/HomeHeader";
+import { HomeHero } from "@/components/HomeHero";
+import { Section } from "@/components/Section";
+import { SiteFooter } from "@/components/SiteFooter";
+import { buildHomeData } from "@/site/content";
+import { buildEcosystemPreviewSections } from "@/site/ecosystem";
+import { getArray, getMessage, getObjectArray } from "@/site/i18n";
+import { createManifest } from "@/site/manifest";
+import { getPagePath, localizeHref } from "@/site/routing";
+import type {
+  FeatureItem,
+  HomePageData,
+  PageProps,
+  QuestionAnswer,
+} from "@/site/types";
 
 interface RawQuestionAnswer {
   question?: unknown;
@@ -21,126 +23,179 @@ interface RawQuestionAnswer {
   descrip?: unknown;
 }
 
-const defaultFeatures: FeatureItem[] = [
-  { icon: 'bolt', title: 'Fast', description: 'Transact in seconds. Get confirmed in minutes.' },
-  { icon: 'thumbs-up', title: 'Reliable', description: 'A network that runs without congestion.' },
-  { icon: 'arrow-down', title: 'Low Fees', description: 'Send money globally for pennies.' },
-  { icon: 'check', title: 'Simple', description: 'No accounts. No sign-ups. Just send and receive.' },
-  { icon: 'cubes', title: 'Stable', description: 'Running continuously since 2017 with zero downtime.' },
-  { icon: 'lock', title: 'Secure', description: 'Protected by battle-tested SHA-256 proof-of-work.' },
+const proofItems: FeatureItem[] = [
+  {
+    icon: "bolt",
+    title: "Payments",
+    description: "Send globally for pennies.",
+  },
+  {
+    icon: "cubes",
+    title: "CashTokens",
+    description: "Native fungible and non-fungible assets.",
+  },
+  {
+    icon: "check",
+    title: "CashVM",
+    description: "Covenant-style smart contracts on BCH.",
+  },
+  {
+    icon: "thumbs-up",
+    title: "ABLA",
+    description: "Adaptive blockspace scaling with demand.",
+  },
+  {
+    icon: "lock",
+    title: "Open network",
+    description: "No gatekeeper, no account, no sign-up.",
+  },
+  {
+    icon: "arrow-down",
+    title: "Low fees",
+    description: "Fees are usually well under a cent.",
+  },
 ];
 
 const defaultAbout = [
-  'Bitcoin Cash is fast, affordable, and borderless electronic cash. With transaction fees under a penny and confirmations in seconds, it works the way money should, for everyone, everywhere.',
-  "Whether you're sending money across the world, paying at a local shop, or building the next great app, Bitcoin Cash delivers the speed and reliability that digital commerce demands. Download a wallet and experience sound money firsthand.",
+  "Bitcoin Cash is decentralized, peer-to-peer electronic cash. It is designed for everyday payments, savings, commerce, and open financial applications.",
+  "BCH keeps fees low by scaling on-chain, while recent upgrades expanded what developers can build directly on the network. The site highlights current BCH-native projects first and preserves legacy ecosystem entries for reference.",
 ];
 
-const defaultWhy: QuestionAnswer[] = [
+const defaultFaq: QuestionAnswer[] = [
   {
-    question: 'Send Money Anywhere In the World, Almost for Free',
+    question: "What is Bitcoin Cash?",
     answers: [
-      'With Bitcoin Cash, you can send money to anyone, anywhere in the world, 24 hours a day, 365 days a year. Like the Internet itself, the network is always on. No transaction is too big or too small. And you never need anyone\'s permission or approval.',
+      "Bitcoin Cash is peer-to-peer electronic cash designed for fast, low-fee payments and open financial applications.",
     ],
   },
   {
-    question: 'Be Your Own Bank and Have Full Control Over Your Money',
+    question: "How is Bitcoin Cash different from Bitcoin?",
     answers: [
-      'When you hold Bitcoin Cash, you hold your own money, not a promise from a bank. No institution can freeze your account, block your transactions, or seize your funds. History has shown that bank deposits are only as safe as the policies of the day. Bitcoin Cash gives you full, sovereign control over your funds, accessible from anywhere in the world.',
+      "Bitcoin Cash focuses on low-cost on-chain payments and scalable blockspace, while preserving the same UTXO lineage and 21 million supply model.",
     ],
   },
   {
-    question: 'A Scarce Digital Currency with a Known, Fixed Supply',
+    question: "What are CashTokens?",
     answers: [
-      'The Bitcoin Cash protocol ensures there will never be more than 21 million coins in existence. Unlike government-issued currencies, which can be printed without limit, Bitcoin Cash has a fixed supply, making it a form of sound money designed to hold its value over time.',
+      "CashTokens add native fungible and non-fungible asset support to Bitcoin Cash, enabling tokens and dApps at the protocol level.",
     ],
   },
   {
-    question: 'Protect Your Financial Privacy',
+    question: "Can developers build smart contracts on BCH?",
     answers: [
-      "Bitcoin Cash provides greater financial privacy than traditional payment systems like bank transfers and credit card payments. With no central authority monitoring your transactions, you have more control over your personal financial information. As with any tool, the level of privacy depends on how it's used. Learn more about best practices to make the most of it.",
-    ],
-  },
-  {
-    question: 'Built-In Token Support',
-    answers: [
-      'With CashTokens, Bitcoin Cash natively supports both fungible and non-fungible tokens directly on the blockchain. Build decentralized applications, issue digital assets, or create new token-powered projects, all secured by the same proof-of-work that protects Bitcoin Cash itself.',
-    ],
-  },
-  {
-    question: 'Support Freedom Worldwide',
-    answers: [
-      "Bitcoin Cash is a permissionless, open network. Anyone can participate without needing approval from a gatekeeper. It's decentralized, voluntary, and accessible to all. As adoption grows, Bitcoin Cash continues to expand economic opportunity for people around the world.",
+      "Yes. BCH supports covenant-style contract development with tools such as CashScript, Libauth, Bitauth IDE, Fulcrum, and Chaingraph.",
     ],
   },
 ];
 
-const defaultBenefits: QuestionAnswer[] = [
+const audienceCards = [
   {
-    question: 'Ultra Low Fees',
-    answers: [
-      'The network fee for a typical Bitcoin Cash transaction is less than one penny. Merchant processors can convert BCH to local currency at rates far lower than credit card processing fees.',
-    ],
+    title: "Use money without gatekeepers.",
+    description:
+      "Send and receive BCH globally, hold your own funds, and pay with low fees from a self-custody wallet.",
+    href: "#use-bch",
+    cta: "Choose a wallet",
   },
   {
-    question: 'No Chargebacks',
-    answers: [
-      "Bitcoin Cash transactions are final once confirmed. Merchants don't face unexpected voids, refunds, or chargeback fraud, a significant cost savings compared to credit card processing.",
-    ],
+    title: "Accept payments with lower friction.",
+    description:
+      "Bitcoin Cash payments are global, final, and inexpensive, with merchant tools available for online and in-person businesses.",
+    href: "#use-bch",
+    cta: "Accept BCH",
   },
   {
-    question: 'Global Reach',
-    answers: [
-      'Bitcoin Cash works the same everywhere. No currency conversion, no international wire fees, no banking hours. Accept payments from customers in any country, 24/7, with the same low fees.',
-    ],
+    title: "Build apps on scalable UTXO rails.",
+    description:
+      "Use CashTokens, CashScript, Libauth, Fulcrum, and Chaingraph to build wallets, dApps, payment flows, vaults, and DeFi systems.",
+    href: "#build",
+    cta: "Start building",
   },
   {
-    question: 'Easy Integration',
-    answers: [
-      'Accept Bitcoin Cash through a growing ecosystem of payment processors, point-of-sale solutions, and open-source tools. Integration is straightforward whether you run an online store, a brick-and-mortar shop, or a freelance business.',
-    ],
+    title: "Follow decentralized protocol development.",
+    description:
+      "Bitcoin Cash upgrades are coordinated through open research, public review, multiple node teams, and the CHIP process.",
+    href: "#learn",
+    cta: "Visit research",
   },
 ];
 
-const defaultFaq: QuestionAnswer[] = [];
-
-const defaultHistory = [
-  'In October 2008, Satoshi Nakamoto published the whitepaper <a target="_blank" rel="noopener" href="https://bitcoincash.org/bitcoin.pdf"><strong><q>Bitcoin: A Peer to Peer Electronic Cash System</q></strong></a>. The following year, the Bitcoin network launched and operated smoothly with low fees and fast, reliable transactions.',
-  'As Bitcoin grew in popularity, a debate emerged within the community over how to scale the network. One side favored keeping blocks small and positioning Bitcoin as a settlement layer. The other believed in scaling on-chain to preserve its utility as everyday electronic cash.',
-  'On August 1st, 2017, the chain split at block 478558 and Bitcoin Cash was born, carrying forward the vision of affordable, peer-to-peer electronic cash for the world.',
-  'Since then, Bitcoin Cash has continued to evolve. CashTokens brought fungible and non-fungible tokens natively to the protocol in 2023, and the Adaptive Block Limit Algorithm (ABLA) activated in 2024, allowing the network to scale dynamically with demand.',
+const buildCards = [
+  {
+    title: "CashTokens",
+    description: "Native fungible and non-fungible assets on BCH.",
+    href: "https://cashtokens.org/",
+  },
+  {
+    title: "CashScript",
+    description: "High-level smart contract language for BCH.",
+    href: "https://cashscript.org/",
+  },
+  {
+    title: "Libauth",
+    description: "TypeScript/JavaScript wallet and transaction tooling.",
+    href: "https://github.com/bitauth/libauth",
+  },
+  {
+    title: "Bitauth IDE",
+    description: "Contract and template development environment.",
+    href: "https://ide.bitauth.com/",
+  },
+  {
+    title: "Fulcrum",
+    description: "Electrum server infrastructure for BCH apps.",
+    href: "https://github.com/cculianu/Fulcrum",
+  },
+  {
+    title: "Chaingraph",
+    description: "GraphQL blockchain indexing for BCH data.",
+    href: "https://chaingraph.cash/",
+  },
+  {
+    title: "Mainnet.cash",
+    description: "JavaScript/TypeScript BCH app SDK.",
+    href: "https://mainnet.cash/",
+  },
+  {
+    title: "Bitcoin Cash Research",
+    description: "Protocol research and CHIP discussion.",
+    href: "https://bitcoincashresearch.org/",
+  },
 ];
 
-const defaultDevelopment = [
-  'With multiple independent teams of developers providing software implementations, the future is secure. Bitcoin Cash is resistant to political and social attacks on protocol development. No single group or project can control it. Multiple implementations also provide redundancy to ensure that the network retains 100% uptime.',
-  'The <a href="https://bitcoincashresearch.org" target="_blank" rel="noopener">bitcoincashresearch.org</a> website is a good venue for making proposals for changes that require coordination across development teams. For those wishing to implement changes to the Bitcoin Cash protocol, it is recommended to seek early peer-review and engage collaboratively with other developers.',
-  'If you are interested in helping with translations, then please check out our <a href="https://crowdin.com/project/bitcoin-cash" target="_blank" rel="noopener">CrowdIn project</a>. Remember, we only accept human translations, any automated translations will be rejected.',
+const advancedResearch = [
+  {
+    title: "Quantumroot",
+    description: "Advanced research for quantum-secure vault ideas.",
+    href: "https://github.com/bitjson/quantumroot/",
+  },
+  {
+    title: "Quantumroot notes",
+    description: "Supporting research and discussion for advanced readers.",
+    href: "https://blog.bitjson.com/quantumroot/",
+  },
 ];
 
 function asString(value: unknown, fallback: string): string {
-  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : fallback;
+  return typeof value === "string" && value.trim().length > 0
+    ? value.trim()
+    : fallback;
 }
 
-function asParagraphs(messages: Record<string, unknown>, path: string, fallback: string[]): string[] {
+function asParagraphs(
+  messages: Record<string, unknown>,
+  path: string,
+  fallback: string[],
+): string[] {
   const paragraphs = getArray(messages, path);
 
   return paragraphs.length > 0 ? paragraphs : fallback;
 }
 
-function asFeatureItems(messages: Record<string, unknown>, featureIcons: HomePageData['featureIcons']): FeatureItem[] {
-  const items = getObjectArray<RawFeatureItem>(messages, 'features');
-
-  if (!items.length) {
-    return defaultFeatures;
-  }
-
-  return items.map((item, index) => ({
-    icon: featureIcons[index] ?? defaultFeatures[index % defaultFeatures.length]!.icon,
-    title: asString(item.title, defaultFeatures[index % defaultFeatures.length]!.title),
-    description: asString(item.description, defaultFeatures[index % defaultFeatures.length]!.description),
-  }));
-}
-
-function asQuestionAnswers(messages: Record<string, unknown>, path: string, fallback: QuestionAnswer[]): QuestionAnswer[] {
+function asQuestionAnswers(
+  messages: Record<string, unknown>,
+  path: string,
+  fallback: QuestionAnswer[],
+): QuestionAnswer[] {
   const items = getObjectArray<RawQuestionAnswer>(messages, path);
 
   if (!items.length) {
@@ -151,17 +206,27 @@ function asQuestionAnswers(messages: Record<string, unknown>, path: string, fall
     .map((item, index) => {
       const question = asString(
         item.question ?? item.benefit,
-        fallback[index % Math.max(fallback.length, 1)]?.question ?? '',
+        fallback[index % Math.max(fallback.length, 1)]?.question ?? "",
       );
 
-      const answerSource = Array.isArray(item.answer) ? item.answer : Array.isArray(item.descrip) ? item.descrip : [];
+      const answerSource = Array.isArray(item.answer)
+        ? item.answer
+        : Array.isArray(item.descrip)
+          ? item.descrip
+          : [];
       const answers = answerSource
-        .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
+        .filter(
+          (entry): entry is string =>
+            typeof entry === "string" && entry.trim().length > 0,
+        )
         .map((entry) => entry.trim());
 
       return {
         question,
-        answers: answers.length > 0 ? answers : fallback[index % Math.max(fallback.length, 1)]?.answers ?? [],
+        answers:
+          answers.length > 0
+            ? answers
+            : (fallback[index % Math.max(fallback.length, 1)]?.answers ?? []),
       };
     })
     .filter((item) => item.question.length > 0 && item.answers.length > 0);
@@ -169,7 +234,10 @@ function asQuestionAnswers(messages: Record<string, unknown>, path: string, fall
 
 function renderParagraphs(paragraphs: string[]) {
   return paragraphs.map((paragraph, index) => (
-    <p key={`${index}:${paragraph}`} dangerouslySetInnerHTML={{ __html: paragraph }} />
+    <p
+      key={`${index}:${paragraph}`}
+      dangerouslySetInnerHTML={{ __html: paragraph }}
+    />
   ));
 }
 
@@ -178,147 +246,259 @@ function renderQuestions(items: QuestionAnswer[]) {
     <article key={item.question} className="text-block">
       <p className="question">{item.question}</p>
       {item.answers.map((answer, index) => (
-        <p key={`${item.question}:${index}`} dangerouslySetInnerHTML={{ __html: answer }} />
+        <p
+          key={`${item.question}:${index}`}
+          dangerouslySetInnerHTML={{ __html: answer }}
+        />
       ))}
     </article>
   ));
 }
 
-function HomePageView({ locale, data, messages, languageLinks }: PageProps<HomePageData>) {
-  const lead = getMessage(messages, 'layout.lead', 'Peer-to-Peer Electronic Cash');
-  const logoAlt = getMessage(messages, 'layout.bitcoin_cash', 'Bitcoin Cash');
-  const loadingLabel = getMessage(messages, 'layout.loading', 'Loading...');
-  const joinChatLabel = getMessage(messages, 'layout.join_chat', 'Join the chat');
-  const joinChatHref = 'https://t.me/bitcoincash';
-  const bestMoneyLabel = getMessage(messages, 'headings.best_money', 'The Best Money in the World');
-  const whyUseLabel = getMessage(messages, 'headings.why_use', 'Why Use Bitcoin Cash?');
-  const walletsLabel = getMessage(messages, 'sections.wallets', 'Wallets');
-  const faqLabel = getMessage(messages, 'sections.faq', 'FAQ');
-  const nodesLabel = getMessage(messages, 'sections.nodes', 'Nodes');
+function HomePageView({
+  locale,
+  data,
+  messages,
+  languageLinks,
+}: PageProps<HomePageData>) {
+  const eyebrow = getMessage(
+    messages,
+    "layout.eyebrow",
+    "Bitcoin Cash for 2026",
+  );
+  const lead = getMessage(
+    messages,
+    "layout.lead",
+    "Peer-to-peer electronic cash, upgraded for 2026.",
+  );
+  const supportingCopy = getMessage(
+    messages,
+    "layout.supporting_copy",
+    "Bitcoin Cash combines fast, low-fee global payments with native tokens, smart contracts, and a growing builder ecosystem — all on a decentralized proof-of-work network.",
+  );
+  const loadingLabel = getMessage(messages, "layout.loading", "Loading...");
+  const aboutLabel = getMessage(messages, "sections.about", "What is Bitcoin Cash?");
+  const useLabel = getMessage(messages, "sections.wallets", "Use BCH");
+  const ecosystemLabel = getMessage(messages, "sections.ecosystem", "Ecosystem");
+  const learnLabel = getMessage(messages, "sections.learn", "Learn Bitcoin Cash");
+  const faqLabel = getMessage(messages, "sections.faq", "FAQ");
 
-  const featureItems = asFeatureItems(messages, data.featureIcons);
-  const aboutParagraphs = asParagraphs(messages, 'content.about', defaultAbout);
-  const faqItems = asQuestionAnswers(messages, 'content.faq', defaultFaq);
-  const whyItems = asQuestionAnswers(messages, 'content.why', defaultWhy);
-  const benefitItems = asQuestionAnswers(messages, 'content.benefits', defaultBenefits);
-  const historyParagraphs = asParagraphs(messages, 'content.history', defaultHistory);
-  const developmentParagraphs = asParagraphs(messages, 'content.development', defaultDevelopment);
-  const showBenefitsLink = whyItems.length > 0;
-  const showFaqSection = faqItems.length > 0;
-  const sectionNavLabel = showBenefitsLink ? whyUseLabel : faqLabel;
+  const featureItems = proofItems;
+  const aboutParagraphs = asParagraphs(messages, "content.about", defaultAbout);
+  const faqItems = asQuestionAnswers(messages, "content.faq", defaultFaq);
+  const learnCards = data.learn.previewCards;
+  const ecosystemPreview = buildEcosystemPreviewSections(data.ecosystem);
+  const previewLink = getPagePath("ecosystem", locale);
+  const resolveHref = (href: string) => localizeHref(href, locale) ?? href;
+  const primaryActions = [
+    {
+      label: "Get a Wallet",
+      href: `${previewLink}#ecosystem-wallets`,
+      primary: true,
+    },
+    {
+      label: "Explore the Ecosystem",
+      href: previewLink,
+    },
+    {
+      label: "Build on BCH",
+      href: "#build",
+    },
+  ];
 
   return (
     <>
-      <HomeHeader locale={locale} messages={messages} languageLinks={languageLinks ?? []} />
+      <HomeHeader
+        locale={locale}
+        messages={messages}
+        languageLinks={languageLinks ?? []}
+      />
       <HomeHero
+        eyebrow={eyebrow}
         lead={lead}
-        logoAlt={logoAlt}
+        supportingCopy={supportingCopy}
         loadingLabel={loadingLabel}
-        joinChatHref={joinChatHref}
-        joinChatLabel={joinChatLabel}
+        logoAlt="Bitcoin Cash"
+        primaryActions={primaryActions}
+        proofPoints={[
+          { label: "Payments", value: "Fees under a penny" },
+          { label: "CashTokens", value: "Native assets" },
+          { label: "CashVM", value: "Programmable UTXO" },
+          { label: "ABLA", value: "Adaptive blocksize" },
+          { label: "Supply", value: "21M fixed" },
+          { label: "Network", value: "Proof-of-work" },
+        ]}
       />
 
       <div className="main-container" id="home-section">
-        <Section dataSection="about" id="about-section" className="site-section--tight">
-          <div className="feature-grid-wrap">
-            <FeatureGrid items={featureItems} />
+        <Section
+          dataSection="proof"
+          id="proof-section"
+          className="site-section--tight site-section--proof"
+          title="Quick proof points"
+          description="A fast scan of the core BCH value proposition."
+        >
+          <FeatureGrid items={featureItems} className="feature-grid--proof" />
+        </Section>
+
+        <Section
+          dataSection="about"
+          id="about-section"
+          className="site-section--text site-section--narrative"
+          title={aboutLabel}
+          description="A concise overview for new users, merchants, builders, and researchers."
+        >
+          <div className="text-blocks">{renderParagraphs(aboutParagraphs)}</div>
+        </Section>
+
+        <Section
+          dataSection="audience"
+          id="audience-section"
+          className="site-section--cards site-section--audience"
+          title="Built for different audiences"
+          description="Separate paths for people who want to use BCH today, accept it, build with it, or research the protocol."
+        >
+          <div className="audience-grid">
+            {audienceCards.map((card) => (
+              <article key={card.title} className="audience-card">
+                <h3>{card.title}</h3>
+                <p>{card.description}</p>
+                <a className="button button--secondary button--small" href={card.href}>
+                  {card.cta}
+                </a>
+              </article>
+            ))}
           </div>
         </Section>
 
-        <a href="#about" id="about" />
-        <Section dataSection="about2" id="about2-section" className="site-section--text" title={bestMoneyLabel}>
-          <div className="text-blocks">
-            {renderParagraphs(aboutParagraphs)}
+        <Section
+          dataSection="use-bch"
+          id="use-bch"
+          className="site-section--cards"
+          title={useLabel}
+          description="Start with a self-custody wallet, get BCH from an exchange or swap service, and use it for payments, savings, commerce, or on-chain applications."
+        >
+          <div className="use-steps">
+            <article className="step-card">
+              <span>1</span>
+              <h3>Get a wallet</h3>
+              <p>Choose a self-custody wallet with BCH support.</p>
+            </article>
+            <article className="step-card">
+              <span>2</span>
+              <h3>Get BCH</h3>
+              <p>Use an exchange or swap service to acquire BCH.</p>
+            </article>
+            <article className="step-card">
+              <span>3</span>
+              <h3>Use it</h3>
+              <p>Send, save, spend, or build with BCH.</p>
+            </article>
           </div>
         </Section>
 
-        <a href="#wallets" id="wallets" />
-        <Section dataSection="wallets" id="wallets-section" className="site-section--logos">
-          <div className="site-section__heading">
-            <h2>{walletsLabel}</h2>
+        <Section
+          dataSection="learn"
+          id="learn"
+          className="site-section--cards site-section--learn-preview"
+          eyebrow="Start here"
+          title={learnLabel}
+          description="Bitcoin Cash is peer-to-peer electronic cash with low fees, native tokens, and programmable contracts. Learn how BCH works, what changed in recent upgrades, and where to go next."
+        >
+          <div className="learn-card-grid">
+            {learnCards.map((card) => (
+              <article key={card.title} className="learn-card learn-card--preview">
+                <h3>{card.title}</h3>
+                <p>{card.copy}</p>
+                <div className="learn-card__tags" aria-label={`${card.title} tags`}>
+                  {card.tags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+                <a className="button button--secondary button--small" href={resolveHref(card.href)}>
+                  {card.cta}
+                </a>
+                {card.references?.length ? (
+                  <div className="learn-card__links">
+                    {card.references.map((reference) => (
+                      <a
+                        key={reference.href}
+                        href={resolveHref(reference.href)}
+                        target={reference.href.startsWith("http") ? "_blank" : undefined}
+                        rel={reference.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      >
+                        {reference.label}
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
+              </article>
+            ))}
           </div>
-          <LogoGrid items={data.wallets} columns={4} />
+          <div className="learn-preview-cta">
+            <a className="button button--primary" href={getPagePath("learn", locale)}>
+              Open the full learn page
+            </a>
+          </div>
         </Section>
 
-        {showFaqSection ? (
-          <>
-            <a href="#faq" id="faq" />
-            <Section dataSection="faq" id="faq-section" className="site-section--text">
-              <div className="site-section__heading">
-                <h2>{faqLabel}</h2>
-              </div>
-              <div className="text-blocks">{renderQuestions(faqItems)}</div>
-            </Section>
-          </>
-        ) : null}
-
-        <a href="#why" id="why" />
-        <Section dataSection="why" id="why-section" className="site-section--text">
-          <div className="site-section__heading">
-            <h2>{sectionNavLabel}</h2>
+        <Section
+          dataSection="build"
+          id="build"
+          className="site-section--cards site-section--build"
+          title="Build on low-fee, programmable UTXO rails"
+          description="Bitcoin Cash gives developers native tokens, covenant-style contracts, low-cost transactions, scalable blockspace, and open infrastructure."
+        >
+          <div className="build-grid">
+            {buildCards.map((card) => (
+              <article key={card.title} className="build-card">
+                <h3>{card.title}</h3>
+                <p>{card.description}</p>
+                <a href={card.href} target="_blank" rel="noopener noreferrer">
+                  Visit project
+                </a>
+              </article>
+            ))}
           </div>
-          <div className="text-blocks">{renderQuestions(whyItems)}</div>
+          <div className="advanced-research">
+            <h3>Emerging R&amp;D</h3>
+            <div className="build-grid build-grid--compact">
+              {advancedResearch.map((item) => (
+                <article key={item.title} className="build-card build-card--compact">
+                  <h4>{item.title}</h4>
+                  <p>{item.description}</p>
+                  <a href={item.href} target="_blank" rel="noopener noreferrer">
+                    Reference
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
         </Section>
 
-        <Section dataSection="benefits" id="merchant-benefits-section" className="site-section--text">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'headings.benefits', 'Benefits for Merchants')}</h2>
+        <Section
+          dataSection="ecosystem-preview"
+          id="ecosystem-preview-section"
+          className="site-section--ecosystem-preview"
+          title={ecosystemLabel}
+          description="A curated preview of active BCH-native areas. The full directory preserves every existing entry, including legacy and unverified listings."
+        >
+          <EcosystemDirectory sections={ecosystemPreview} />
+          <div className="ecosystem-preview-cta">
+            <a className="button button--primary" href={previewLink}>
+              View full ecosystem directory
+            </a>
           </div>
-          <div className="text-blocks">{renderQuestions(benefitItems)}</div>
         </Section>
 
-        <Section dataSection="history" id="history-section" className="site-section--text">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'headings.history', 'The History of Bitcoin Cash')}</h2>
-          </div>
-          <div className="text-blocks">{renderParagraphs(historyParagraphs)}</div>
-        </Section>
-
-        <Section dataSection="development" id="development-section" className="site-section--text">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'headings.development', 'Decentralized Development')}</h2>
-          </div>
-          <div className="text-blocks">{renderParagraphs(developmentParagraphs)}</div>
-        </Section>
-
-        <a href="#nodes" id="nodes" />
-        <Section dataSection="nodes" id="nodes-section" className="site-section--logos site-section--alt">
-          <div className="site-section__heading">
-            <h2>{nodesLabel}</h2>
-          </div>
-          <LogoGrid items={data.nodes} columns={3} />
-        </Section>
-
-        <a href="#services" id="services" />
-        <Section dataSection="services" id="services-section" className="site-section--logos site-section--alt">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'headings.services', 'Services')}</h2>
-          </div>
-          <LogoGrid items={data.services} columns={4} />
-        </Section>
-
-        <a href="#explorers" id="explorers" />
-        <Section dataSection="explorers" id="explorers-section" className="site-section--logos site-section--alt">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'headings.explorers', 'Explorers')}</h2>
-          </div>
-          <LogoGrid items={data.explorers} columns={3} />
-        </Section>
-
-        <a href="#projects" id="projects" />
-        <Section dataSection="projects" id="projects-section" className="site-section--logos site-section--alt">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'headings.projects', 'Projects')}</h2>
-          </div>
-          <LogoGrid items={data.projects} columns={4} />
-        </Section>
-
-        <a href="#exchanges" id="exchanges" />
-        <Section dataSection="exchanges" id="exchanges-section" className="site-section--logos site-section--alt">
-          <div className="site-section__heading">
-            <h2>{getMessage(messages, 'headings.exchanges', 'Exchanges')}</h2>
-          </div>
-          <LogoGrid items={data.exchanges} columns={4} />
+        <Section
+          dataSection="faq"
+          id="faq-section"
+          className="site-section--text site-section--faq"
+          title={faqLabel}
+          description="Quick answers to the questions most people ask when they first arrive."
+        >
+          <div className="text-blocks">{renderQuestions(faqItems)}</div>
         </Section>
 
         <SiteFooter showTelegram />
@@ -328,15 +508,20 @@ function HomePageView({ locale, data, messages, languageLinks }: PageProps<HomeP
 }
 
 export const homePage = createManifest<HomePageData>({
-  key: 'home',
-  slug: '',
+  key: "home",
+  slug: "",
   localized: true,
-  title: ({ messages }) => getMessage(messages, 'title.index', 'Bitcoin Cash (BCH) - Peer-to-Peer Electronic Cash'),
+  title: ({ messages }) =>
+    getMessage(
+      messages,
+      "title.index",
+      "Bitcoin Cash (BCH) - Peer-to-Peer Electronic Cash",
+    ),
   description: ({ messages }) =>
     getMessage(
       messages,
-      'meta.index.description',
-      'Bitcoin Cash (BCH) is peer-to-peer electronic cash for fast, low-fee payments and global commerce.',
+      "meta.index.description",
+      "Bitcoin Cash combines fast, low-fee global payments with native CashTokens, smart contracts, and a decentralized builder ecosystem.",
     ),
   getData: () => buildHomeData(),
   render: HomePageView,

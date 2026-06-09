@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "clean:site": "tsx scripts/clean-site.ts",
-    "dev": "vite",
+    "dev": "tsx scripts/dev.ts",
     "build:client": "vite build",
     "build:site": "tsx scripts/build-site.tsx",
     "build": "npm run clean:site && npm run build:client && npm run build:site",

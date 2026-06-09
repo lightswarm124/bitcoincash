@@ -21,6 +21,25 @@ function isAssetHref(href: string): boolean {
   return assetFiles.has(href) || assetPrefixes.some((prefix) => href.startsWith(prefix));
 }
 
+function localizeRoutePrefix(href: string, route: PageRouteKey, locale: LocaleConfig): string | undefined {
+  const canonicalPrefix = `/${getPageSlug(route)}/`;
+  const aliasPrefix = `${getPageSlug(route)}/`;
+
+  if (href === canonicalPrefix || href === aliasPrefix) {
+    return getPagePath(route, locale);
+  }
+
+  if (href.startsWith(canonicalPrefix)) {
+    return `${getPagePath(route, locale)}${href.slice(canonicalPrefix.length)}`;
+  }
+
+  if (href.startsWith(aliasPrefix)) {
+    return `${getPagePath(route, locale)}${href.slice(aliasPrefix.length)}`;
+  }
+
+  return undefined;
+}
+
 export function getPagePath(pageKey: PageRouteKey, locale: LocaleConfig, alias = false): string {
   const slug = getPageSlug(pageKey);
 
@@ -51,8 +70,19 @@ export function localizeHref(href: string | undefined, locale: LocaleConfig): st
     return getPagePath('home', locale);
   }
 
-  if (href === '/graphics/' || href === 'graphics/') {
-    return getPagePath('graphics', locale);
+  const localizedLearn = localizeRoutePrefix(href, 'learn', locale);
+  if (localizedLearn) {
+    return localizedLearn;
+  }
+
+  const localizedEcosystem = localizeRoutePrefix(href, 'ecosystem', locale);
+  if (localizedEcosystem) {
+    return localizedEcosystem;
+  }
+
+  const localizedGraphics = localizeRoutePrefix(href, 'graphics', locale);
+  if (localizedGraphics) {
+    return localizedGraphics;
   }
 
   return href;
@@ -88,6 +118,8 @@ export function buildPageOutputs(pageKey: PageRouteKey, locale: LocaleConfig): s
 
 export const routeHrefToPageKey = {
   '/': 'home',
+  '/learn/': 'learn',
+  '/ecosystem/': 'ecosystem',
   '/graphics/': 'graphics',
 } as const satisfies Record<string, PageRouteKey>;
 
